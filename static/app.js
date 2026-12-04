@@ -50,8 +50,8 @@
   };
 
   const SOURCE_TAGS = {
-    "N+G": '<span class="src src-ng">Story + general knowledge</span>',
-    "N": '<span class="src src-n">From the story</span>',
+    "N+G": '<span class="src src-ng">Narrative + general knowledge</span>',
+    "N": '<span class="src src-n">From the narrative</span>',
     "G": '<span class="src src-g">General knowledge</span>',
   };
 
@@ -65,11 +65,6 @@
     return html.replace(/\[(N\+G|N|G)\]/g, (_, tag) => SOURCE_TAGS[tag]);
   }
 
-  function topicList(topics) {
-    return topics.length < 3 ? topics.join(" and ") : `${topics.slice(0, -1).join(", ")} and ${topics.at(-1)}`;
-  }
-
-  const noteText = (topics) => (topics && topics.length ? `Content note: this narrative discusses ${topicList(topics)}.` : "");
 
   function status(text) {
     return el("div", { class: "status", role: "status" }, el("span", { class: "spinner", "aria-hidden": "true" }), el("span", { text }));
@@ -112,15 +107,15 @@
   const stop = () => state.controller?.abort();
 
   // ---- views and history -----------------------------------------------------------------
-  const BACK_LABEL = { results: "Home", study: "All stories", share: "Back", talk: "Back to the story" };
+  const BACK_LABEL = { results: "Home", study: "All narratives", share: "Back", talk: "Back to the narrative" };
 
   function show(view, push = true) {
     state.view = view;
     document.body.dataset.view = view;
     for (const [name, id] of Object.entries(VIEWS)) $(id).hidden = name !== view;
     $("dock").hidden = view !== "talk";
-    $("barBackLabel").textContent = view === "results" && state.fromStory ? "Back to the story" : BACK_LABEL[view] || "Back";
-    if (view === "talk") $("input").placeholder = "Ask about this story or the sociological imagination";
+    $("barBackLabel").textContent = view === "results" && state.fromStory ? "Back to the narrative" : BACK_LABEL[view] || "Back";
+    if (view === "talk") $("input").placeholder = "Ask about this narrative or the sociological imagination";
     if (push) history.pushState({ view, current: state.current }, "");
     window.scrollTo({ top: 0 });
   }
@@ -193,12 +188,11 @@
   async function loadList(url, body, waitText, meta = {}) {
     stop();
     state.fromStory = !!meta.fromStory;
-    $("rLabel").textContent = "";
-    $("rTitle").textContent = meta.loadingTitle || "Finding stories";
+    $("rTitle").textContent = meta.loadingTitle || "Finding narratives";
     const wait = status(waitText);
     $("rBody").replaceChildren(wait);
     show("results");
-    const slow = setTimeout(() => { wait.lastChild.textContent = "Choosing the stories that fit best"; }, 2800);
+    const slow = setTimeout(() => { wait.lastChild.textContent = "Choosing the narratives that fit best"; }, 2800);
     const ctrl = begin();
     try {
       const data = await postJSON(url, { ...body, seen: [...state.seen] }, ctrl.signal);
@@ -225,24 +219,20 @@
   }
 
   const HEADINGS = {
-    definition: ["Sociological imagination", "What is the sociological imagination?"],
-    explore: ["Start here", "Stories to start with"],
-    own_story: ["Your experience", "Stories connected to your experience"],
-    similar: ["Similar stories", ""],
-    different: ["Different stories", "The same idea, through a different structure"],
+    definition: "What is the sociological imagination?",
+    explore: "Narratives to start with",
+    own_story: "Narratives connected to your experience",
+    different: "Narratives with a different structure",
   };
 
   function renderResults() {
     const r = state.results;
-    const [label, title] = HEADINGS[r.kind] || HEADINGS.explore;
-    $("rLabel").textContent = label;
-    $("rTitle").textContent = r.kind === "similar" ? `Stories like “${r.from}”` : title;
+    $("rTitle").textContent = r.kind === "similar" ? `Narratives like “${r.from}”` : HEADINGS[r.kind] || HEADINGS.explore;
 
     const intro = [];
     if (r.kind === "definition") {
       intro.push(el("div", { class: "def-lead" },
-        el("p", { text: document.querySelector(".study-aside .def-text").textContent }),
-        el("p", { class: "def-lead-hint", text: "The best way to understand it is to see it in a real experience. Here are three by UNCW students." })));
+        el("p", { text: document.querySelector(".study-aside .def-text").textContent })));
     }
     if (r.kind === "own_story") {
       if (r.wrote) intro.push(el("div", { class: "you-wrote" }, el("p", { class: "label", text: "You wrote" }), el("p", { class: "you-wrote-text", text: r.wrote })));
@@ -254,14 +244,14 @@
       el("div", { class: "definition" },
         r.kind === "definition" ? null : el("p", { class: "label", text: "Sociological imagination" }),
         r.kind === "definition" ? null : el("p", { class: "def-text", text: document.querySelector(".study-aside .def-text").textContent }),
-        el("p", { class: "def-hint", text: "Choose a story to read the student's experience in their own words, then see how a larger social structure shaped it." })));
+        el("p", { class: "def-hint", text: "Choose a narrative to read the student's experience in their own words, then see how a larger social structure shaped it." })));
 
     const list = n ? el("ul", { class: "essay-list" }, r.stories.map((s, i) => el("li", {}, storyCard(s, i)))) :
-      el("p", { class: "note", text: "No new stories are left for this. Try something else." });
+      el("p", { class: "note", text: "No new narratives are left for this. Try something else." });
 
     $("rBody").replaceChildren(el("div", { class: "results-grid" }, side,
       el("div", { class: "results-main" }, ...intro,
-        el("h2", { class: "results-count" }, `${n} ${n === 1 ? "story" : "stories"} by UNCW students`), list,
+        el("h2", { class: "results-count" }, `${n} ${n === 1 ? "narrative" : "narratives"} by UNCW students`), list,
         n ? el("p", { class: "more-row" }, el("button", { type: "button", class: "link-btn", text: "Ask something else", onclick: () => { goHome(); } })) : null)));
   }
 
@@ -280,8 +270,7 @@
         s.reason ? el("span", { class: "reason" },
           el("span", { class: "reason-head" }, el("span", { text: "How it connects" }),
             s.closeness ? el("span", { class: `closeness ${s.closeness}`, text: CLOSENESS[s.closeness] }) : null),
-          el("span", { class: "reason-text", text: s.reason })) : null,
-        s.content_note && s.content_note.length ? el("span", { class: "essay-note", text: noteText(s.content_note) }) : null),
+          el("span", { class: "reason-text", text: s.reason })) : null),
       icon(ARROW));
   }
 
@@ -295,12 +284,10 @@
     navFor(i);
     $("studyTitle").textContent = card.title;
     $("studyTags").replaceChildren(tags(card.structures));
-    $("sideNote").textContent = noteText(card.content_note);
-    $("sideNote").hidden = !card.content_note || !card.content_note.length;
     show("study", push);
     const cached = state.pages[card.id];
     if (cached) return renderStory(cached);
-    $("studyMain").replaceChildren(status("Opening the story"));
+    $("studyMain").replaceChildren(status("Opening the narrative"));
     const ctrl = begin();
     try {
       const page = await postJSON("/api/story", { story_id: card.id, via }, ctrl.signal);
@@ -316,8 +303,8 @@
   function navFor(i) {
     const list = state.results.stories;
     $("studyPos").textContent = `${i + 1} of ${list.length}`;
-    pagerButton($("prevBtn"), list[i - 1], "Previous story");
-    pagerButton($("nextBtn"), list[i + 1], "Next story");
+    pagerButton($("prevBtn"), list[i - 1], "Previous narrative");
+    pagerButton($("nextBtn"), list[i + 1], "Next narrative");
     $("narrList").replaceChildren(...list.map((x, j) => el("li", {},
       el("button", { type: "button", class: j === i ? "current" : "", "aria-current": j === i ? "true" : null, onclick: () => j !== state.current && openStory(j) },
         el("span", { class: "narr-num", text: String(j + 1) }),
@@ -390,9 +377,9 @@
 
     const talk = state.talks[page.id];
     const actions = [
-      ["similar", "Read a similar story", "Same structure, a similar experience", () => moreStories("similar")],
-      ["different", "Read a different story", "The same idea through a different structure", () => moreStories("different")],
-      ["share", "Share your own experience", "See which stories connect to it", openShare],
+      ["similar", "Read a similar narrative", "Same structure, a similar experience", () => moreStories("similar")],
+      ["different", "Read a different narrative", "The same idea through a different structure", () => moreStories("different")],
+      ["share", "Share your own experience", "See which narratives connect to it", openShare],
       ["ask", talk && talk.history.length ? "Return to the conversation" : "Ask a question", "Talk it through with HawkAI", () => openTalk()],
     ];
     const next = el("section", { class: "next", "aria-labelledby": "nextHead" },
@@ -423,7 +410,7 @@
   function moreStories(kind) {
     const card = state.results?.stories[state.current];
     if (!card) return;
-    loadList("/api/more", { story_id: card.id, kind }, kind === "similar" ? "Finding similar stories" : "Finding stories with a different structure", { fromStory: true });
+    loadList("/api/more", { story_id: card.id, kind }, kind === "similar" ? "Finding similar narratives" : "Finding narratives with a different structure", { fromStory: true });
   }
 
   // ---- sharing an experience -------------------------------------------------------------
@@ -442,13 +429,13 @@
       return;
     }
     $("shareInput").removeAttribute("aria-invalid");
-    loadList("/api/connect", { story: text }, "Looking for stories that connect to yours", { wrote: text, loadingTitle: "Finding connections" });
+    loadList("/api/connect", { story: text }, "Looking for narratives that connect to yours", { wrote: text, loadingTitle: "Finding connections" });
     $("shareInput").value = "";
   });
 
   // ---- conversation about a story --------------------------------------------------------
   function suggestionList(list, onPick) {
-    return el("div", {}, el("p", { text: "Questions you could ask" }),
+    return el("div", {}, el("p", { text: "Questions you could ask HawkAI" }),
       el("ul", {}, list.map((q) => el("li", {}, el("button", { type: "button", text: q, onclick: () => onPick(q) })))));
   }
 
@@ -484,7 +471,7 @@
     };
   }
 
-  const legendFor = (md) => (/src-/.test(md.innerHTML) ? el("p", { class: "legend", text: "Labels show whether each point comes from the student's story or from general sociology." }) : null);
+  const legendFor = (md) => (/src-/.test(md.innerHTML) ? el("p", { class: "legend", text: "Labels show whether each point comes from the student's narrative or from general sociology." }) : null);
 
   function currentPage() {
     const card = state.results?.stories[state.current];
@@ -509,7 +496,7 @@
     }
     const sugg = talk.suggestions.length ? talk.suggestions : (talk.history.length ? [] : page.questions || []);
     if (sugg.length) (thread.lastElementChild || thread).append(el("div", { class: "suggest" }, suggestionList(sugg, askStory)));
-    thread.append(el("p", { class: "talk-back" }, el("button", { type: "button", class: "link-btn", onclick: () => openStory(state.current) }, icon("M19 12H5M11 6l-6 6 6 6"), "Back to the story and more options")));
+    thread.append(el("p", { class: "talk-back" }, el("button", { type: "button", class: "link-btn", onclick: () => openStory(state.current) }, icon("M19 12H5M11 6l-6 6 6 6"), "Back to the narrative and more options")));
     show("talk", push);
     const last = thread.querySelector("article:last-of-type");
     if (last) last.scrollIntoView({ block: "end" });
@@ -581,16 +568,12 @@
   async function openReader(page) {
     $("readerTitle").textContent = page.title;
     const body = $("readerBody");
-    const note = $("readerNote");
-    note.hidden = true;
     body.replaceChildren(status("Opening the narrative"));
     reader.showModal();
     try {
       const res = await fetch(`/api/narrative/${encodeURIComponent(page.narrative_id)}`);
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "This narrative could not be opened.");
-      note.textContent = noteText(data.content_note);
-      note.hidden = !note.textContent;
       const start = normalise(page.text.split(/\s+/).slice(0, 12).join(" ")).replace(/\s+/g, " ");
       let first = null;
       body.replaceChildren(...paragraphs(data.text).map((p) => {
@@ -619,8 +602,13 @@
     start(q);
   });
   $("topSearch").addEventListener("submit", (e) => { e.preventDefault(); start($("topInput").value); });
-  document.querySelectorAll(".chip[data-message]").forEach((b) => b.addEventListener("click", () => start(b.dataset.message)));
-  $("chipShare").addEventListener("click", openShare);
+  // Examples only fill the box, so the student still edits and sends their own first message.
+  document.querySelectorAll(".chip[data-fill]").forEach((b) => b.addEventListener("click", () => {
+    const box = $("homeInput");
+    box.value = b.dataset.fill;
+    box.focus();
+    box.setSelectionRange(box.value.length, box.value.length);
+  }));
   $("homeLink").addEventListener("click", (e) => { e.preventDefault(); goHome(); });
   $("barBack").addEventListener("click", goBack);
   $("nextBtn").addEventListener("click", () => openStory(state.current + 1));

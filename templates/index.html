@@ -28,32 +28,24 @@
   <main id="main">
     <section class="view home" id="viewHome">
       <div class="hero">
-        <h1 id="heroTitle">See the sociological imagination in real student stories</h1>
-        <p class="lede" id="heroLede">Read experiences written by {{ narratives }} UNCW students and see how personal troubles connect to public issues.</p>
+        <h1 id="heroTitle">See the sociological imagination in student narratives</h1>
         <form class="big-search" id="homeSearch" autocomplete="off">
           <label for="homeInput" class="sr-only">Your message to HawkAI</label>
           <input id="homeInput" type="text" maxlength="600" placeholder="Ask a question, name a topic, or describe something from your life">
           <button type="submit" class="btn-primary">Start</button>
         </form>
-        <div class="chips" id="homeChips">
-          <button type="button" class="chip" data-message="What is the sociological imagination?">What is the sociological imagination?</button>
-          <button type="button" class="chip" data-message="Show me some student stories.">Show me some student stories</button>
-          <button type="button" class="chip" id="chipShare">Share my own experience</button>
+        <p class="try-label divider" id="tryLabel">Try asking</p>
+        <div class="chips" id="homeChips" role="group" aria-labelledby="tryLabel">
+          <button type="button" class="chip" data-fill="What is the sociological imagination?">What is the sociological imagination?</button>
+          <button type="button" class="chip" data-fill="How does social class shape college life?">How does social class shape college life?</button>
+          <button type="button" class="chip" data-fill="Why do people feel pressure to look a certain way?">Why do people feel pressure to look a certain way?</button>
+          <button type="button" class="chip" data-fill="How do gender norms show up at work?">How do gender norms show up at work?</button>
         </div>
       </div>
 
-      <section class="si-strip" id="siStrip" aria-labelledby="siStripTitle">
-        <h2 id="siStripTitle" class="divider">How HawkAI explains each story</h2>
-        <ol class="levels">
-          <li><span class="lv-tag">Micro</span><strong>The personal experience</strong><span>What happened in one student's life.</span></li>
-          <li><span class="lv-tag">Macro</span><strong>The social structure</strong><span>A larger force such as class, gender norms, race, family or school.</span></li>
-          <li><span class="lv-tag lv-link">Connection</span><strong>The sociological imagination</strong><span>How that structure shaped the experience, so a personal trouble is also a public issue.</span></li>
-        </ol>
-      </section>
     </section>
 
     <section class="view results" id="viewResults" hidden>
-      <p class="label" id="rLabel"></p>
       <h1 id="rTitle"></h1>
       <div id="rBody"></div>
     </section>
@@ -61,11 +53,11 @@
     <section class="view study" id="viewStudy" hidden>
       <div class="study-layout">
         <nav class="narr-nav" aria-labelledby="narrNavTitle">
-          <p class="label" id="narrNavTitle">Stories</p>
+          <p class="label" id="narrNavTitle">Narratives</p>
           <ol class="narr-list" id="narrList"></ol>
         </nav>
 
-        <nav class="pager" aria-label="Other stories">
+        <nav class="pager" aria-label="Other narratives">
           <button type="button" class="pager-btn prev" id="prevBtn"></button>
           <span class="pager-pos" id="studyPos"></span>
           <button type="button" class="pager-btn next" id="nextBtn"></button>
@@ -76,7 +68,6 @@
             <p class="label">Sociological imagination</p>
             <p class="def-text">{{ definition }}</p>
           </div>
-          <p class="side-note" id="sideNote" hidden></p>
         </aside>
 
         <div class="study-center">
@@ -89,15 +80,13 @@
 
     <section class="view share" id="viewShare" hidden>
       <div class="share-inner">
-        <p class="label">Your experience</p>
         <h1>Share something from your own life</h1>
-        <p class="lede">Write a few sentences about something that happened to you or someone close to you. HawkAI will find experiences by UNCW students that connect to it, and explain how.</p>
+        <p class="lede">Write a few sentences about something that happened to you.<br>HawkAI will find narratives that connect to it and explain how.</p>
         <form id="shareForm" autocomplete="off">
           <label for="shareInput" class="sr-only">Your experience</label>
           <textarea id="shareInput" rows="7" maxlength="4000" placeholder="For example: In high school I worked weekends at a grocery store while most of my friends didn't have to work..."></textarea>
           <div class="share-foot">
-            <p class="share-note">What you write is saved with this study session so researchers can read it.</p>
-            <button type="submit" class="btn-primary" id="shareBtn">Find connected stories</button>
+            <button type="submit" class="btn-primary" id="shareBtn">Find connected narratives</button>
           </div>
         </form>
       </div>
@@ -128,7 +117,6 @@
       <div>
         <p class="label">Full narrative</p>
         <h2 id="readerTitle"></h2>
-        <p class="reader-note" id="readerNote" hidden></p>
       </div>
       <button type="button" class="link-btn" id="readerClose">Close</button>
     </div>

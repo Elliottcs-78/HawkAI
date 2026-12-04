@@ -103,8 +103,7 @@ def _client_error(err):
 
 @app.get("/")
 def home():
-    return render_template("index.html", definition=si.SHORT_DEFINITION, stories=len(story_index.stories),
-                           narratives=len({s["narrative_id"] for s in story_index.stories}))
+    return render_template("index.html", definition=si.SHORT_DEFINITION)
 
 
 def _seen(data: dict) -> list[str]:
@@ -129,7 +128,7 @@ def start():
             result = {"intent": read.intent, "stories": story_index.menu(read.search_text, _seen(data))}
     except Exception as exc:
         print(f"Start failed: {exc}")
-        return jsonify({"error": "HawkAI couldn't find stories right now. Try again in a moment."}), 502
+        return jsonify({"error": "HawkAI couldn't find narratives right now. Try again in a moment."}), 502
     log_event("start", **who, message=message, intent=result["intent"], search_text=read.search_text,
               stories=[s["id"] for s in result["stories"]], seconds=round(time.time() - started, 2))
     return jsonify(result)
@@ -140,7 +139,7 @@ def story():
     data = _payload()
     page = story_index.page(str(data.get("story_id", "")))
     if not page:
-        abort(404, "That story was not found.")
+        abort(404, "That narrative was not found.")
     log_event("story", **_who(data), story_id=page["id"], narrative_id=page["narrative_id"],
               via=_text(data.get("via"), 40))
     return jsonify(page)
@@ -152,7 +151,7 @@ def more():
     sid = str(data.get("story_id", ""))
     kind = data.get("kind")
     if sid not in story_index.by_id or kind not in ("similar", "different"):
-        abort(400, "Unknown story.")
+        abort(400, "Unknown narrative.")
     found = (story_index.similar if kind == "similar" else story_index.different)(sid, _seen(data))
     log_event("more", **_who(data), story_id=sid, kind=kind, stories=[s["id"] for s in found])
     return jsonify({"kind": kind, "from": story_index.by_id[sid]["title"], "stories": found})
@@ -240,7 +239,7 @@ def chat():
     if data.get("story_id"):
         story_item = story_index.by_id.get(str(data["story_id"]))
         if not story_item:
-            abort(404, "That story was not found.")
+            abort(404, "That narrative was not found.")
         narrative = index.by_id[story_item["narrative_id"]]
         pieces = generation.stream_story_chat(story_item, narrative, history, message)
         context = {"story_id": story_item["id"], "narrative_id": narrative["id"]}

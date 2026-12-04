@@ -27,13 +27,13 @@ class Start(BaseModel):
         "describe varied everyday experiences shaped by social structures."))
 
 
-START_PROMPT = """A student using HawkAI typed the message below. HawkAI teaches the sociological imagination through real stories written by past UNCW students.
+START_PROMPT = """A student using HawkAI typed the message below. HawkAI teaches the sociological imagination through real narratives written by UNCW students.
 
 <message>
 {message}
 </message>
 
-Classify the message and describe which student stories would fit it best."""
+Classify the message and describe which student narratives would fit it best."""
 
 
 class Link(BaseModel):
@@ -42,7 +42,7 @@ class Link(BaseModel):
         "close: the two experiences are similar on the surface. "
         "pattern: the situations differ, but the same social structure shapes both."))
     reason: str = Field(description=(
-        "2 plain sentences addressed to the student ('your story'): what the two experiences share and which "
+        "2 plain sentences addressed to the student ('your experience'): what the two experiences share and which "
         "social structure links them. Be honest: if the situations differ, say so, then name the shared pattern."))
 
 
@@ -63,7 +63,7 @@ CONNECT_PROMPT = """A student using HawkAI, a tool that teaches the sociological
 {definition}
 </definition>
 
-Candidate stories written by past UNCW students:
+Candidate experiences from narratives written by UNCW students:
 {candidates}
 
 Choose exactly 3 candidates that connect to the student's experience, strongest first. A connection can be a similar experience, or a different situation shaped by the same social structure (that is the sociological imagination at work). Use the ids exactly as given.

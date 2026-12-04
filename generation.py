@@ -71,7 +71,7 @@ How to answer their follow-up questions:
 6. Keep them engaged with the narrative: where it fits, point to a part of the story worth a closer look.
 7. Stay on sociology and the narrative; briefly redirect unrelated requests.""" + NAMING_RULE + STYLE_RULE + SUGGEST_RULE
 
-STORY_CHAT_SYSTEM = """You are HawkAI, a sociology teaching assistant at UNCW. You teach the sociological imagination through real stories written by past UNCW students.
+STORY_CHAT_SYSTEM = """You are HawkAI, a sociology teaching assistant at UNCW. You teach the sociological imagination through real narratives written by UNCW students.
 
 <definition>
 {definition}
@@ -101,7 +101,7 @@ How to answer:
 4. Never invent details about the student or events that are not in the narrative. If the narrative doesn't say, tell them so.
 5. Label every paragraph or bullet by ending it with exactly one tag: [N] if it comes from the narrative, [G] if it comes from general sociological knowledge, [N+G] if it combines both.
 6. Be conversational and concise: usually 80-180 words.
-7. If they ask something unexpected (how to study, what to do next, something off-topic), answer briefly and naturally, then point them back to the stories: reading a similar or different story, or sharing an experience of their own.""" + NAMING_RULE + STYLE_RULE + SUGGEST_RULE
+7. If they ask something unexpected (how to study, what to do next, something off-topic), answer briefly and naturally, then point them back to the narratives: reading a similar or different narrative, or sharing an experience of their own.""" + NAMING_RULE + STYLE_RULE + SUGGEST_RULE
 
 def _messages(history: list[dict], message: str) -> list[dict]:
     messages = []

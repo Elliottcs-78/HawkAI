@@ -14,7 +14,7 @@ Research paper: *Generating Connections, Not Content: The Hawk AI Place-Based LL
 - Follow-up answers mark which parts come from the essay and which come from general sociology.
 - The quote is checked against the essay, and the full essay can be opened with the quote highlighted.
 - The phrases in the quote that show the concept are highlighted.
-- Essays that discuss suicide, self-harm, eating disorders, sexual violence, abuse or addiction carry a content note.
+- Content notes are tagged (content_notes.py) but not shown in the app.
 - Event logging supports the HawkAI study (the Gemini comparison group uses Gemini separately).
 
 ## Run it locally
