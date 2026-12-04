@@ -12,19 +12,20 @@ LOG_DIR = Path(os.getenv("HAWKAI_LOG_DIR", WRITABLE / "logs"))
 CACHE_DIR = Path(os.getenv("HAWKAI_CACHE_DIR", WRITABLE / "cache"))
 DATABASE_URL = os.getenv("DATABASE_URL") or os.getenv("POSTGRES_URL")
 
-# gemini-2.5-flash is retired for new keys and 2.5-pro is too slow for chat.
-GEN_MODEL = os.getenv("HAWKAI_GEN_MODEL", "gemini-3.8-flash")
-FAST_MODEL = os.getenv("HAWKAI_FAST_MODEL", "gemini-3.8-flash")
-LITE_MODEL = os.getenv("HAWKAI_LITE_MODEL", "gemini-3.5-flash-lite")
-EMBED_MODEL = os.getenv("HAWKAI_EMBED_MODEL", "gemini-embedding-2")
-EMBED_DIM = int(os.getenv("HAWKAI_EMBED_DIM", "1536"))
+# Live app: explanations and chat (GEN), choosing narratives (FAST), reading the student's query (LITE).
+GEN_MODEL = os.getenv("HAWKAI_GEN_MODEL", "claude-haiku-5-5")
+FAST_MODEL = os.getenv("HAWKAI_FAST_MODEL", "claude-haiku-5-5")
+LITE_MODEL = os.getenv("HAWKAI_LITE_MODEL", "claude-haiku-5-5")
+# One-off index building: chunking, cataloguing and checking the narratives.
+BUILD_MODEL = os.getenv("HAWKAI_BUILD_MODEL", "claude-sonnet-5-5")
+# How hard Claude thinks before answering: low, medium or high.
+LIVE_EFFORT = os.getenv("HAWKAI_LIVE_EFFORT", "low")
+BUILD_EFFORT = os.getenv("HAWKAI_BUILD_EFFORT", "medium")
 
 NUM_OPTIONS = int(os.getenv("HAWKAI_NUM_OPTIONS", "5"))
-NUM_CANDIDATES = int(os.getenv("HAWKAI_NUM_CANDIDATES", "14"))
+# 25 (not 14) because the free embedding model needs a wider net to catch what Gemini's found in 14.
+NUM_CANDIDATES = int(os.getenv("HAWKAI_NUM_CANDIDATES", "25"))
 MIN_RELEVANCE = int(os.getenv("HAWKAI_MIN_RELEVANCE", "5"))
-
-EXPLAIN_THINKING = int(os.getenv("HAWKAI_EXPLAIN_THINKING", "1024"))
-CHAT_THINKING = int(os.getenv("HAWKAI_CHAT_THINKING", "1024"))
 
 SUGGESTIONS = os.getenv("HAWKAI_SUGGESTIONS", "on").lower() != "off"
 

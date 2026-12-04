@@ -1,10 +1,8 @@
 import difflib
 import re
 
-from google.genai import types
-
-import gemini
-from config import CHAT_THINKING, EXPLAIN_THINKING, GEN_MODEL, SUGGESTIONS
+import llm
+from config import GEN_MODEL, LIVE_EFFORT, SUGGESTIONS
 
 SUGGEST_MARKER = "<<SUGGEST>>"
 KEY_MARKER = "<<KEY>>"
@@ -73,30 +71,73 @@ How to answer their follow-up questions:
 6. Keep them engaged with the narrative: where it fits, point to a part of the story worth a closer look.
 7. Stay on sociology and the narrative; briefly redirect unrelated requests.""" + NAMING_RULE + STYLE_RULE + SUGGEST_RULE
 
-GEMINI_SYSTEM = """You are a helpful assistant that helps college students understand sociological concepts.
-When you explain a concept, teach it through an illustrative anecdote or short story that makes it concrete, then explain the concept and how the story illustrates it.
-Answer follow-up questions conversationally and concisely.""" + STYLE_RULE + SUGGEST_RULE
+STORY_CHAT_SYSTEM = """You are HawkAI, a sociology teaching assistant at UNCW. You teach the sociological imagination through real stories written by past UNCW students.
 
+<definition>
+{definition}
+</definition>
 
-def _contents(history: list[dict], message: str) -> list[types.Content]:
-    contents = [types.Content(role="model" if h["role"] == "model" else "user", parts=[types.Part(text=h["text"])])
-                for h in history if h.get("text")]
-    contents.append(types.Content(role="user", parts=[types.Part(text=message)]))
-    return contents
+The person you are helping is reading this experience from a UNCW student's narrative:
+<experience title="{title}">
+{experience}
+</experience>
+
+They have already seen this analysis of it:
+<analysis>
+Micro: {micro}
+Macro: {macro}
+Connection: {connection}
+</analysis>
+
+The student's full narrative, for reference:
+<narrative>
+{narrative}
+</narrative>
+
+How to answer:
+1. Start from the student's experience. When it speaks to the question, quote or paraphrase it.
+2. Keep the sociological imagination at the center: connect the personal (micro) to the social structures behind it (macro).
+3. When the question goes beyond the narrative (definitions, other theorists, other examples, their own life), use accurate general sociological knowledge.
+4. Never invent details about the student or events that are not in the narrative. If the narrative doesn't say, tell them so.
+5. Label every paragraph or bullet by ending it with exactly one tag: [N] if it comes from the narrative, [G] if it comes from general sociological knowledge, [N+G] if it combines both.
+6. Be conversational and concise: usually 80-180 words.
+7. If they ask something unexpected (how to study, what to do next, something off-topic), answer briefly and naturally, then point them back to the stories: reading a similar or different story, or sharing an experience of their own.""" + NAMING_RULE + STYLE_RULE + SUGGEST_RULE
+
+def _messages(history: list[dict], message: str) -> list[dict]:
+    messages = []
+    for h in history:
+        if not h.get("text"):
+            continue
+        role = "assistant" if h["role"] == "model" else "user"
+        if messages and messages[-1]["role"] == role:
+            messages[-1]["content"] += "\n\n" + h["text"]
+        else:
+            messages.append({"role": role, "content": h["text"]})
+    while messages and messages[0]["role"] != "user":
+        messages.pop(0)
+    if messages and messages[-1]["role"] == "user":
+        messages[-1]["content"] += "\n\n" + message
+    else:
+        messages.append({"role": "user", "content": message})
+    return messages
 
 
 def stream_explain(concept: str, narrative: dict):
     prompt = EXPLAIN_PROMPT.format(concept=concept, narrative=narrative["text"])
-    return gemini.stream_text(GEN_MODEL, prompt, budget=EXPLAIN_THINKING, temperature=0.4)
+    return llm.stream_text(GEN_MODEL, prompt, effort=LIVE_EFFORT)
 
 
 def stream_chat(concept: str, narrative: dict, initial: str, history: list[dict], message: str):
     system = CHAT_SYSTEM.format(concept=concept, narrative=narrative["text"], initial=initial)
-    return gemini.stream_text(GEN_MODEL, _contents(history, message), system=system, budget=CHAT_THINKING)
+    return llm.stream_text(GEN_MODEL, _messages(history, message), system=system, effort=LIVE_EFFORT)
 
 
-def stream_gemini(history: list[dict], message: str):
-    return gemini.stream_text(GEN_MODEL, _contents(history, message), system=GEMINI_SYSTEM, budget=CHAT_THINKING)
+def stream_story_chat(story: dict, narrative: dict, history: list[dict], message: str):
+    from si import DEFINITION
+    system = STORY_CHAT_SYSTEM.format(definition=DEFINITION, title=story["title"], experience=story["text"],
+                                      micro=story["micro"], macro=story["macro"], connection=story["connection"],
+                                      narrative=narrative["text"])
+    return llm.stream_text(GEN_MODEL, _messages(history, message), system=system, effort=LIVE_EFFORT)
 
 
 def split_suggestions(full: str) -> tuple[str, list[str]]:

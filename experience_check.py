@@ -6,8 +6,8 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-import gemini
-from config import DATA_DIR, GEN_MODEL
+import llm
+from config import BUILD_EFFORT, BUILD_MODEL, DATA_DIR
 from generation import _match, _normalise
 
 
@@ -48,7 +48,7 @@ Narrative:
 
 
 def grade(n: dict) -> dict:
-    g = gemini.generate_json(GEN_MODEL, PROMPT.format(text=n["text"]), Grade, budget=1024)
+    g = llm.generate_json(BUILD_MODEL, PROMPT.format(text=n["text"]), Grade, effort=BUILD_EFFORT)
     found = bool(g.evidence) and _match(_normalise(g.evidence), _normalise(n["text"])) != "unverified"
     return {"id": n["id"], "title": n["title"], "words": int(n.get("words") or 0),
             "old_flag": str(n.get("has_personal_story")) == "True", "old_strength": int(n.get("story_strength") or 1),

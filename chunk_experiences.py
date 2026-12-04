@@ -8,9 +8,9 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-import gemini
+import llm
 from build_index import PAGE_HEADER
-from config import DATA_DIR, GEN_MODEL
+from config import BUILD_EFFORT, BUILD_MODEL, DATA_DIR
 
 
 class Chunk(BaseModel):
@@ -120,7 +120,7 @@ RUNS = 3
 
 def one_run(prompt: str, flat: list[str], nid: str) -> list[Chunk]:
     for _ in range(3):
-        result = gemini.generate_json(GEN_MODEL, prompt, Chunks, budget=1024).chunks
+        result = llm.generate_json(BUILD_MODEL, prompt, Chunks, effort=BUILD_EFFORT).chunks
         if valid(result, len(flat)):
             pull_setup_sentence(result, flat)
             return result

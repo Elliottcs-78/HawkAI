@@ -10,3 +10,4 @@ data/metadata_cache.json
 promptv1.txt
 promptv2.txt
 exports
+data/story_notes_cache.json

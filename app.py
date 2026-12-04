@@ -9,10 +9,12 @@ from collections import Counter
 from flask import Flask, Response, abort, jsonify, render_template, request, stream_with_context
 
 import generation
+import si
 from config import DATA_DIR, MAX_HISTORY_TURNS, MAX_MESSAGE_CHARS, NUM_OPTIONS
 import review_store
 from event_log import log_event
 from retrieval import NarrativeIndex, Searcher
+from stories import StoryIndex, read_message
 
 app = Flask(__name__)
 
@@ -21,7 +23,10 @@ STARTERS = ["The Beauty Myth", "Looking-Glass Self", "Anomie", "Presentation of 
 
 index = NarrativeIndex(DATA_DIR)
 searcher = Searcher(index)
-print(f"HawkAI ready: {len(index.narratives)} narratives, {len(index.chunk_text)} passages.")
+story_index = StoryIndex(DATA_DIR)
+print(f"HawkAI ready: {len(index.narratives)} narratives, {len(story_index.stories)} student experiences.")
+
+MAX_STORY_CHARS = 4000
 
 
 def _concept_names() -> list[str]:
@@ -45,7 +50,7 @@ def _payload() -> dict:
 
 def _who(data: dict) -> dict:
     return {"session": str(data.get("session_id", ""))[:64], "pid": str(data.get("pid", ""))[:64],
-            "mode": "gemini" if data.get("mode") == "gemini" else "hawkai"}
+            "mode": "hawkai"}
 
 
 def _text(value, limit: int = MAX_MESSAGE_CHARS) -> str:
@@ -98,12 +103,77 @@ def _client_error(err):
 
 @app.get("/")
 def home():
-    starters = []
-    for name in STARTERS:
-        hit = searcher.cached(name) or {}
-        starters.append({"name": name, "definition": hit.get("definition") or "",
-                         "count": len(hit.get("options") or [])})
-    return render_template("index.html", num_options=NUM_OPTIONS, total=len(index.narratives), starters=starters, concept_names=CONCEPT_NAMES)
+    return render_template("index.html", definition=si.SHORT_DEFINITION, stories=len(story_index.stories),
+                           narratives=len({s["narrative_id"] for s in story_index.stories}))
+
+
+def _seen(data: dict) -> list[str]:
+    seen = data.get("seen") or []
+    return [str(x)[:40] for x in seen[:80]] if isinstance(seen, list) else []
+
+
+@app.post("/api/start")
+def start():
+    data = _payload()
+    who = _who(data)
+    message = _text(data.get("message"), MAX_STORY_CHARS)
+    if not message:
+        abort(400, "Type something first.")
+    started = time.time()
+    read = read_message(message)
+    try:
+        if read.intent == "own_story":
+            found = story_index.connect(message, _seen(data))
+            result = {"intent": "own_story", "noticed": found["noticed"], "stories": found["stories"]}
+        else:
+            result = {"intent": read.intent, "stories": story_index.menu(read.search_text, _seen(data))}
+    except Exception as exc:
+        print(f"Start failed: {exc}")
+        return jsonify({"error": "HawkAI couldn't find stories right now. Try again in a moment."}), 502
+    log_event("start", **who, message=message, intent=result["intent"], search_text=read.search_text,
+              stories=[s["id"] for s in result["stories"]], seconds=round(time.time() - started, 2))
+    return jsonify(result)
+
+
+@app.post("/api/story")
+def story():
+    data = _payload()
+    page = story_index.page(str(data.get("story_id", "")))
+    if not page:
+        abort(404, "That story was not found.")
+    log_event("story", **_who(data), story_id=page["id"], narrative_id=page["narrative_id"],
+              via=_text(data.get("via"), 40))
+    return jsonify(page)
+
+
+@app.post("/api/more")
+def more():
+    data = _payload()
+    sid = str(data.get("story_id", ""))
+    kind = data.get("kind")
+    if sid not in story_index.by_id or kind not in ("similar", "different"):
+        abort(400, "Unknown story.")
+    found = (story_index.similar if kind == "similar" else story_index.different)(sid, _seen(data))
+    log_event("more", **_who(data), story_id=sid, kind=kind, stories=[s["id"] for s in found])
+    return jsonify({"kind": kind, "from": story_index.by_id[sid]["title"], "stories": found})
+
+
+@app.post("/api/connect")
+def connect():
+    data = _payload()
+    who = _who(data)
+    text = _text(data.get("story"), MAX_STORY_CHARS)
+    if len(text.split()) < 5:
+        abort(400, "Write a few sentences about your experience first.")
+    started = time.time()
+    try:
+        found = story_index.connect(text, _seen(data))
+    except Exception as exc:
+        print(f"Connect failed: {exc}")
+        return jsonify({"error": "HawkAI couldn't look for connections right now. Try again in a moment."}), 502
+    log_event("connect", **who, story=text, noticed=found["noticed"], stories=[s["id"] for s in found["stories"]],
+              reasons=[s["reason"] for s in found["stories"]], seconds=round(time.time() - started, 2))
+    return jsonify({"intent": "own_story", **found})
 
 
 @app.get("/healthz")
@@ -167,9 +237,17 @@ def chat():
     history = _history(data)
     started = time.time()
 
-    if who["mode"] == "gemini":
-        pieces = generation.stream_gemini(history, message)
-        context, clean = {}, None
+    if data.get("story_id"):
+        story_item = story_index.by_id.get(str(data["story_id"]))
+        if not story_item:
+            abort(404, "That story was not found.")
+        narrative = index.by_id[story_item["narrative_id"]]
+        pieces = generation.stream_story_chat(story_item, narrative, history, message)
+        context = {"story_id": story_item["id"], "narrative_id": narrative["id"]}
+
+        def clean(body):
+            body, context["tags_removed"] = generation.check_tags(body, narrative["text"])
+            return body
     else:
         narrative = _narrative(data)
         concept = _text(data.get("concept"), 200) or "this concept"

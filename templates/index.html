@@ -5,22 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
   <title>HawkAI</title>
-  <meta name="description" content="Understand sociology concepts through narratives written by UNCW students.">
+  <meta name="description" content="Learn the sociological imagination through experiences written by UNCW students.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%23006A66'/%3E%3Ctext x='24' y='34' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='30' fill='%23fff'%3EH%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body data-total="{{ total }}" data-options="{{ num_options }}" data-view="home">
+<body data-view="home">
   <header class="bar">
     <div class="bar-inner">
-      <button type="button" class="link-btn bar-back" id="barBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span id="barBackLabel">Concepts</span></button>
+      <button type="button" class="link-btn bar-back" id="barBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span id="barBackLabel">Back</span></button>
       <a class="wordmark" href="#" id="homeLink" aria-label="HawkAI home"><span class="wm-hawk">Hawk</span><span class="wm-ai">AI</span></a>
-      <form class="top-search" id="topSearch" role="search" autocomplete="off">
+      <form class="top-search" id="topSearch" autocomplete="off">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <label for="topInput" class="sr-only">Search for another concept</label>
-        <input id="topInput" type="search" maxlength="300" placeholder="Search another concept">
+        <label for="topInput" class="sr-only">Ask HawkAI something new</label>
+        <input id="topInput" type="search" maxlength="300" placeholder="Ask something new">
       </form>
     </div>
   </header>
@@ -28,74 +28,78 @@
   <main id="main">
     <section class="view home" id="viewHome">
       <div class="hero">
-        <h1 id="heroTitle">Which concept do you want to understand?</h1>
-        <p class="lede" id="heroLede">See it in narratives by UNCW students.</p>
-        <form class="big-search" id="homeSearch" role="search" autocomplete="off">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-          <label for="homeInput" class="sr-only">Concept to search for</label>
-          <input id="homeInput" type="search" maxlength="300" placeholder="Type a concept, like anomie or stigma">
-          <button type="submit" class="btn-primary">Search</button>
+        <h1 id="heroTitle">See the sociological imagination in real student stories</h1>
+        <p class="lede" id="heroLede">Read experiences written by {{ narratives }} UNCW students and see how personal troubles connect to public issues.</p>
+        <form class="big-search" id="homeSearch" autocomplete="off">
+          <label for="homeInput" class="sr-only">Your message to HawkAI</label>
+          <input id="homeInput" type="text" maxlength="600" placeholder="Ask a question, name a topic, or describe something from your life">
+          <button type="submit" class="btn-primary">Start</button>
         </form>
+        <div class="chips" id="homeChips">
+          <button type="button" class="chip" data-message="What is the sociological imagination?">What is the sociological imagination?</button>
+          <button type="button" class="chip" data-message="Show me some student stories.">Show me some student stories</button>
+          <button type="button" class="chip" id="chipShare">Share my own experience</button>
+        </div>
       </div>
 
-      <section class="starters" aria-labelledby="startersTitle">
-        <h2 id="startersTitle" class="divider">Or start with a course concept</h2>
-        <ul class="concept-grid">
-          {% for c in starters %}
-          <li>
-            <button type="button" class="concept" data-q="{{ c.name }}">
-              <span class="c-name">{{ c.name }}</span>
-              {% if c.definition %}<span class="c-def">{{ c.definition }}</span>{% endif %}
-              <span class="c-foot">
-                <span class="c-count">{% if c.count %}{{ c.count }} student {{ "narrative" if c.count == 1 else "narratives" }}{% else %}Search the narratives{% endif %}</span>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-              </span>
-            </button>
-          </li>
-          {% endfor %}
-        </ul>
+      <section class="si-strip" id="siStrip" aria-labelledby="siStripTitle">
+        <h2 id="siStripTitle" class="divider">How HawkAI explains each story</h2>
+        <ol class="levels">
+          <li><span class="lv-tag">Micro</span><strong>The personal experience</strong><span>What happened in one student's life.</span></li>
+          <li><span class="lv-tag">Macro</span><strong>The social structure</strong><span>A larger force such as class, gender norms, race, family or school.</span></li>
+          <li><span class="lv-tag lv-link">Connection</span><strong>The sociological imagination</strong><span>How that structure shaped the experience, so a personal trouble is also a public issue.</span></li>
+        </ol>
       </section>
-
     </section>
 
     <section class="view results" id="viewResults" hidden>
-      <h1 id="rConcept"></h1>
+      <p class="label" id="rLabel"></p>
+      <h1 id="rTitle"></h1>
       <div id="rBody"></div>
     </section>
 
     <section class="view study" id="viewStudy" hidden>
       <div class="study-layout">
         <nav class="narr-nav" aria-labelledby="narrNavTitle">
-          <p class="label" id="narrNavTitle">Narratives</p>
+          <p class="label" id="narrNavTitle">Stories</p>
           <ol class="narr-list" id="narrList"></ol>
         </nav>
 
-        <nav class="pager" aria-label="Other narratives">
+        <nav class="pager" aria-label="Other stories">
           <button type="button" class="pager-btn prev" id="prevBtn"></button>
           <span class="pager-pos" id="studyPos"></span>
           <button type="button" class="pager-btn next" id="nextBtn"></button>
         </nav>
 
         <aside class="study-aside">
-          <button type="button" class="btn-primary" id="readFullBtn">Read the full narrative</button>
-          <div class="definition" id="studyDef" hidden>
-            <p class="label">Definition</p>
-            <p class="def-text" id="studyDefText"></p>
+          <div class="definition">
+            <p class="label">Sociological imagination</p>
+            <p class="def-text">{{ definition }}</p>
           </div>
           <p class="side-note" id="sideNote" hidden></p>
         </aside>
 
         <div class="study-center">
+          <div class="tags" id="studyTags"></div>
           <h1 id="studyTitle"></h1>
           <article class="study-main" id="studyMain" aria-live="polite"></article>
-
-          <section class="convo" id="convo" aria-labelledby="convoTitle" hidden>
-            <h2 id="convoTitle">Continue the conversation</h2>
-            <p class="convo-help">Ask HawkAI a follow-up question about this narrative or the concept.</p>
-            <div class="suggest" id="suggestBox"></div>
-            <button type="button" class="btn-primary convo-btn" id="talkBtn"></button>
-          </section>
         </div>
+      </div>
+    </section>
+
+    <section class="view share" id="viewShare" hidden>
+      <div class="share-inner">
+        <p class="label">Your experience</p>
+        <h1>Share something from your own life</h1>
+        <p class="lede">Write a few sentences about something that happened to you or someone close to you. HawkAI will find experiences by UNCW students that connect to it, and explain how.</p>
+        <form id="shareForm" autocomplete="off">
+          <label for="shareInput" class="sr-only">Your experience</label>
+          <textarea id="shareInput" rows="7" maxlength="4000" placeholder="For example: In high school I worked weekends at a grocery store while most of my friends didn't have to work..."></textarea>
+          <div class="share-foot">
+            <p class="share-note">What you write is saved with this study session so researchers can read it.</p>
+            <button type="submit" class="btn-primary" id="shareBtn">Find connected stories</button>
+          </div>
+        </form>
       </div>
     </section>
 
@@ -107,9 +111,6 @@
       <div class="thread" id="talkThread" aria-live="polite"></div>
     </section>
 
-    <section class="view chat" id="viewChat" hidden>
-      <div class="thread" id="thread" aria-live="polite"></div>
-    </section>
   </main>
 
   <footer class="dock" id="dock" hidden>
@@ -125,6 +126,7 @@
   <dialog class="reader" id="reader" aria-labelledby="readerTitle">
     <div class="reader-head">
       <div>
+        <p class="label">Full narrative</p>
         <h2 id="readerTitle"></h2>
         <p class="reader-note" id="readerNote" hidden></p>
       </div>
@@ -133,7 +135,6 @@
     <div class="reader-body" id="readerBody"></div>
   </dialog>
 
-  <script type="application/json" id="conceptNames">{{ concept_names | tojson }}</script>
   <script src="{{ url_for('static', filename='vendor/marked.min.js') }}"></script>
   <script src="{{ url_for('static', filename='vendor/purify.min.js') }}"></script>
   <script src="{{ url_for('static', filename='app.js') }}"></script>

@@ -9,20 +9,20 @@ Research paper: *Generating Connections, Not Content: The Hawk AI Place-Based LL
 
 - The student chooses from up to five essays, each with a one-line preview, instead of getting one picked for them.
 - Essays are split into passages, so the whole essay is searched, not just the start.
-- Search combines meaning search, keyword search (BM25) and a Gemini rerank of the best passages.
+- Search combines meaning search, keyword search (BM25) and a Claude rerank of the best passages. Meaning search uses a small free embedding model that ships in `embed_model/`, so it needs no API key.
 - The answer streams in, and the student can keep asking follow-up questions about the chosen essay.
 - Follow-up answers mark which parts come from the essay and which come from general sociology.
 - The quote is checked against the essay, and the full essay can be opened with the quote highlighted.
 - The phrases in the quote that show the concept are highlighted.
 - Essays that discuss suicide, self-harm, eating disorders, sexual violence, abuse or addiction carry a content note.
-- A plain-Gemini mode and event logging support the HawkAI vs. Gemini study.
+- Event logging supports the HawkAI study (the Gemini comparison group uses Gemini separately).
 
 ## Run it locally
 
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
-cp .env.example .env              # add your Gemini API key
+cp .env.example .env              # add your Claude API key
 .venv/bin/python build_index.py   # only once, or after adding essays
 .venv/bin/python content_notes.py # tags essays that need a content note
 .venv/bin/python warm_cache.py    # pre-computes results for common concepts
@@ -31,7 +31,6 @@ cp .env.example .env              # add your Gemini API key
 
 Then open http://localhost:5001.
 
-- `?mode=gemini` opens the plain-Gemini version used as the comparison group.
 - `?pid=P07` tags a study participant in the logs.
 - Events are saved to the `events` table of the Postgres database in `DATABASE_URL` when it is set, and to `logs/events-YYYY-MM-DD.jsonl` otherwise.
 - `DATABASE_URL=... .venv/bin/python export_logs.py [YYYY-MM-DD]` downloads the study events (optionally from a date on) to `exports/` as JSONL and CSV.
@@ -47,7 +46,8 @@ Then open http://localhost:5001.
 app.py           Flask server and API routes
 retrieval.py     Search and reranking
 generation.py    Prompts and streamed answers
-gemini.py        Gemini client
+llm.py           Claude client (Haiku 5.5 live, Sonnet 5.5 for index building)
+embeddings.py    Free local embeddings (bge-small-en-v1.5)
 build_index.py   Builds data/ from embeddingDatabase.json
 warm_cache.py    Pre-computes search results for common concepts
 content_notes.py Tags essays on sensitive topics
@@ -61,9 +61,9 @@ runtime.py, main.py, setup.py   HawkAI 2 pipeline (still works)
 
 ## Deploying
 
-On Vercel, import the GitHub repo as a new project and add `GOOGLE_API_KEY` under Settings > Environment Variables. `vercel.json` and `.vercelignore` keep the essay PDFs and backups out of the deployment. Study events go to a Postgres database: add one under the project's Storage tab (Neon, free plan) so Vercel sets `DATABASE_URL`, then redeploy. Without it, events are written to `/tmp` and lost.
+On Vercel, import the GitHub repo as a new project and add `ANTHROPIC_API_KEY` under Settings > Environment Variables. `vercel.json` and `.vercelignore` keep the essay PDFs and backups out of the deployment. Study events go to a Postgres database: add one under the project's Storage tab (Neon, free plan) so Vercel sets `DATABASE_URL`, then redeploy. Without it, events are written to `/tmp` and lost.
 
-Elsewhere it is a standard Flask app served by gunicorn (see `Procfile`) and needs the `GOOGLE_API_KEY` environment variable. Use threaded workers so answers can stream:
+Elsewhere it is a standard Flask app served by gunicorn (see `Procfile`) and needs the `ANTHROPIC_API_KEY` environment variable. Use threaded workers so answers can stream:
 
 ```
 gunicorn app:app --worker-class gthread --workers 1 --threads 16 --timeout 180

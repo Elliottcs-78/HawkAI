@@ -4,8 +4,8 @@ import re
 
 from pydantic import BaseModel, Field
 
-import gemini
-from config import DATA_DIR, LITE_MODEL
+import llm
+from config import DATA_DIR, LITE_MODEL, LIVE_EFFORT
 
 OUT = DATA_DIR / "content_notes.json"
 
@@ -62,7 +62,7 @@ def classify(narrative: dict) -> list[str]:
     hits = candidates(narrative["text"])
     if not hits:
         return []
-    notes = gemini.generate_json(LITE_MODEL, PROMPT.format(text=narrative["text"]), Notes)
+    notes = llm.generate_json(LITE_MODEL, PROMPT.format(text=narrative["text"]), Notes, effort=LIVE_EFFORT)
     return [LABELS[t] for t in TOPICS if t in hits and getattr(notes, t)]
 
 

@@ -1,0 +1,2 @@
+BAAI/bge-small-en-v1.5 (MIT license), ONNX build from Qdrant/bge-small-en-v1.5-onnx-Q.
+Used by embeddings.py for free local meaning search.

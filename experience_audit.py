@@ -6,8 +6,8 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-import gemini
-from config import DATA_DIR, GEN_MODEL
+import llm
+from config import BUILD_EFFORT, BUILD_MODEL, DATA_DIR
 from generation import _match, _normalise
 
 
@@ -49,7 +49,7 @@ def personal_sentences(text: str) -> int:
 
 
 def audit(n: dict) -> dict:
-    found = gemini.generate_json(GEN_MODEL, PROMPT.format(text=n["text"]), Passages, budget=1024).passages
+    found = llm.generate_json(BUILD_MODEL, PROMPT.format(text=n["text"]), Passages, effort=BUILD_EFFORT).passages
     source = _normalise(n["text"])
     passages = [{**p.model_dump(), "verified": _match(_normalise(p.quote), source) != "unverified"} for p in found]
     return {"id": n["id"], "personal_sentences": personal_sentences(n["text"]), "passages": passages}

@@ -8,8 +8,9 @@ from collections import Counter, defaultdict
 import numpy as np
 from pydantic import BaseModel, Field
 
-import gemini
-from config import CACHE_DIR, DATA_DIR, FAST_MODEL, LITE_MODEL, MIN_RELEVANCE, NUM_CANDIDATES, NUM_OPTIONS
+import embeddings
+import llm
+from config import CACHE_DIR, DATA_DIR, FAST_MODEL, LITE_MODEL, LIVE_EFFORT, MIN_RELEVANCE, NUM_CANDIDATES, NUM_OPTIONS
 
 STOPWORDS = set("""a an the and or of to in on for with as by at from is are was were be been being this that these those
 it its i me my we our us you your he him she her they them their his not no but if so than then there here what which
@@ -201,10 +202,10 @@ class Searcher:
             if ckey in self.concepts:
                 return {**self.concepts[ckey], "cached": True}
 
-        meta = self.index.meta
         with cf.ThreadPoolExecutor(max_workers=2) as pool:
-            query_vec_f = pool.submit(gemini.embed, [query], "RETRIEVAL_QUERY", meta["embed_model"], meta["embed_dim"])
-            understood = gemini.generate_json(LITE_MODEL, UNDERSTAND_PROMPT.format(query=query), QueryUnderstanding)
+            query_vec_f = pool.submit(embeddings.embed_queries, [query])
+            understood = llm.generate_json(LITE_MODEL, UNDERSTAND_PROMPT.format(query=query), QueryUnderstanding,
+                                           effort=LIVE_EFFORT)
             query_vec = query_vec_f.result()[0]
 
         if not understood.is_sociology_topic:
@@ -218,8 +219,7 @@ class Searcher:
                 self._save()
                 return {**self.concepts[ckey], "cached": True}
 
-        sketch_vec = gemini.embed([f"{understood.concept}. {understood.experience_sketch}"], "RETRIEVAL_DOCUMENT",
-                                  meta["embed_model"], meta["embed_dim"])[0]
+        sketch_vec = embeddings.embed_documents([f"{understood.concept}. {understood.experience_sketch}"])[0]
         keyword_query = " ".join([understood.concept, query, *understood.keywords])
         candidates = self.index.hybrid(query_vec, sketch_vec, keyword_query, NUM_CANDIDATES)
         options = self._rerank(understood, candidates)
@@ -245,9 +245,9 @@ class Searcher:
         prompt = RERANK_PROMPT.format(concept=understood.concept, definition=understood.definition,
                                       candidates="\n\n".join(blocks), k=NUM_OPTIONS, min_rel=MIN_RELEVANCE)
         try:
-            ranked = gemini.generate_json(FAST_MODEL, prompt, Reranked, budget=1024).options
+            ranked = llm.generate_json(FAST_MODEL, prompt, Reranked, effort=LIVE_EFFORT).options
             if not ranked:
-                ranked = gemini.generate_json(FAST_MODEL, prompt, Reranked, budget=1024).options
+                ranked = llm.generate_json(FAST_MODEL, prompt, Reranked, effort=LIVE_EFFORT).options
         except Exception as exc:
             print(f"Rerank failed, using hybrid order: {exc}")
             return [self._option(n) for n, _ in candidates[:NUM_OPTIONS]]

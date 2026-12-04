@@ -9,8 +9,9 @@ from datetime import datetime, timezone
 import numpy as np
 from pydantic import BaseModel, Field
 
-import gemini
-from config import BASE_DIR, DATA_DIR, EMBED_DIM, EMBED_MODEL, FAST_MODEL
+import embeddings
+import llm
+from config import BASE_DIR, BUILD_EFFORT, BUILD_MODEL, DATA_DIR
 
 SOURCE = BASE_DIR / "embeddingDatabase.json"
 META_CACHE = DATA_DIR / "metadata_cache.json"
@@ -107,10 +108,11 @@ Read the essay and return:
 def catalogue_all(essays: list[dict]) -> None:
     cache = json.loads(META_CACHE.read_text()) if META_CACHE.exists() else {}
     todo = [e for e in essays if e["id"] not in cache]
-    print(f"Cataloguing {len(todo)} essays with {FAST_MODEL} ({len(essays) - len(todo)} already cached)...")
+    print(f"Cataloguing {len(todo)} essays with {BUILD_MODEL} ({len(essays) - len(todo)} already cached)...")
 
     def work(essay):
-        meta = gemini.generate_json(FAST_MODEL, CATALOGUE_PROMPT.format(text=essay["text"][:40000]), Catalogue)
+        meta = llm.generate_json(BUILD_MODEL, CATALOGUE_PROMPT.format(text=essay["text"][:40000]), Catalogue,
+                                 effort=BUILD_EFFORT)
         return essay["id"], meta.model_dump()
 
     done = 0
@@ -221,8 +223,8 @@ def main():
     essays = load_and_dedupe()
     catalogue_all(essays)
     chunks = build_chunks(essays)
-    print(f"Embedding {len(chunks)} passages with {EMBED_MODEL} ({EMBED_DIM} dims)...")
-    vectors = gemini.embed([embed_text(c) for c in chunks], "RETRIEVAL_DOCUMENT", EMBED_MODEL, EMBED_DIM)
+    print(f"Embedding {len(chunks)} passages with {embeddings.MODEL_NAME} ({embeddings.DIM} dims)...")
+    vectors = embeddings.embed_documents([embed_text(c) for c in chunks])
 
     narratives = [{"id": e["id"], "title": e["title"], "preview": e["preview"], "concepts": e["concepts"],
                    "has_personal_story": e["has_personal_story"], "story_strength": e["story_strength"],
@@ -235,7 +237,7 @@ def main():
     (DATA_DIR / "chunks.json").write_text(json.dumps(chunks, ensure_ascii=False))
     np.save(DATA_DIR / "chunk_embeddings.npy", vectors)
     (DATA_DIR / "index_meta.json").write_text(json.dumps({
-        "embed_model": EMBED_MODEL, "embed_dim": EMBED_DIM, "narratives": len(narratives),
+        "embed_model": embeddings.MODEL_NAME, "embed_dim": embeddings.DIM, "narratives": len(narratives),
         "chunks": len(chunks), "built_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }, indent=1))
     print(f"Done in {time.time() - t0:.0f}s: {len(narratives)} narratives, {len(chunks)} passages -> {DATA_DIR}")
