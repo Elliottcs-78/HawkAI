@@ -166,8 +166,6 @@ body[data-view="home"] .bar-back { display: none; }
 .md ol.steps { list-style: none; padding: 0; counter-reset: step; }
 .md ol.steps li { counter-increment: step; position: relative; padding-left: 36px; margin: 12px 0; }
 .md ol.steps li::before { content: counter(step); position: absolute; left: 0; top: 1px; width: 24px; height: 24px; border-radius: 50%; background: var(--teal-wash); color: var(--teal-dark); font-size: .8rem; font-weight: 700; display: flex; align-items: center; justify-content: center; }
-.quote-key { display: flex; align-items: center; gap: 8px; font-size: .88rem; color: var(--ink-2); margin: 10px 0 0; }
-.quote-key i { width: 12px; height: 12px; border-radius: 2px; background: var(--highlight); }
 
 .convo { margin-top: 48px; padding-top: 32px; border-top: 1px solid var(--line); }
 .convo h2 { margin: 0; font-size: 1.3rem; font-weight: 700; letter-spacing: -.01em; }
@@ -220,7 +218,6 @@ body[data-view="home"] .bar-back { display: none; }
 .reader-note { margin: 6px 0 0; color: var(--ink-2); font-size: .9rem; }
 .reader-body { overflow-y: auto; padding: 24px 28px 56px; font: 400 1.13rem/1.75 var(--serif); }
 .reader-body p { margin: 0 0 1em; max-width: 66ch; }
-.reader-body mark { background: var(--highlight); color: inherit; padding: 1px 0; box-shadow: 0 0 0 2px var(--highlight); }
 
 @media (max-width: 760px) {
   .bar-inner { height: auto; min-height: var(--bar); grid-template-columns: 1fr; justify-items: center; row-gap: 10px; padding-top: 12px; padding-bottom: 12px; }
@@ -306,7 +303,6 @@ body[data-view="home"] .bar-back { display: none; }
 .study-center .tags { margin-bottom: 12px; }
 .sec-head { margin: 0 0 14px; font-size: .75rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--teal); }
 .exp-text p { margin: 0 0 1em; font: 400 1.16rem/1.8 var(--serif); color: var(--ink); max-width: 68ch; }
-.exp-text mark { background: var(--highlight); color: inherit; padding: 0 2px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .exp-links { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 16px; }
 .exp-links .link-btn { text-align: left; }
 .analysis { margin-top: 44px; padding-top: 32px; border-top: 1px solid var(--line); }
@@ -339,7 +335,6 @@ body[data-view="home"] .bar-back { display: none; }
 .share-foot { display: flex; justify-content: center; margin-top: 20px; }
 
 .talk-back { margin: 8px 0 0; }
-.reader-body p.here { background: #FFF8DD; box-shadow: -14px 0 0 #FFF8DD, 14px 0 0 #FFF8DD; border-radius: 2px; }
 .reader-head .label { margin-bottom: 4px; }
 
 body[data-view="share"] .top-search { display: none; }

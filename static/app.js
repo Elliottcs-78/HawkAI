@@ -321,46 +321,13 @@
 
   const normalise = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
 
-  function phrasePattern(phrase) {
-    let src = "";
-    for (const ch of phrase) {
-      if ("'’‘".includes(ch)) src += "['’‘]";
-      else if ('"“”'.includes(ch)) src += '["“”]';
-      else if (/\s/.test(ch)) src += "\\s+";
-      else src += ch.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    }
-    return new RegExp(src, "i");
-  }
-
-  function highlighted(text, phrases) {
-    const p = el("p");
-    let rest = text;
-    const pats = phrases.map(phrasePattern);
-    for (;;) {
-      let best = null;
-      for (const re of pats) {
-        const m = re.exec(rest);
-        if (m && (!best || m.index < best.index)) best = m;
-      }
-      if (!best) break;
-      p.append(rest.slice(0, best.index), el("mark", { text: best[0] }));
-      rest = rest.slice(best.index + best[0].length);
-    }
-    p.append(rest);
-    return p;
-  }
-
   function renderStory(page) {
     const paras = page.text.split(/\n{2,}/).map((t) => t.replace(/\s*\n\s*/g, " ").trim()).filter(Boolean);
-    const hasMarks = page.key_phrases && page.key_phrases.length;
-
     const experience = el("section", { class: "exp", "aria-labelledby": "expHead" },
       el("h2", { class: "sec-head", id: "expHead", text: "In the student's own words" }),
-      el("div", { class: "exp-text" }, paras.map((t) => highlighted(t, page.key_phrases || []))),
-      hasMarks ? el("p", { class: "quote-key" }, el("i", { "aria-hidden": "true" }), "Highlighted: where the social structure shows up in the student's life.") : null,
+      el("div", { class: "exp-text" }, paras.map((t) => el("p", { text: t }))),
       el("div", { class: "exp-links" },
-        el("button", { type: "button", class: "link-btn", onclick: () => openReader(page) }, "Read the full narrative", icon(ARROW)),
-        ...(page.others || []).map((o) => el("button", { type: "button", class: "link-btn other-link", onclick: () => openOther(o.id) }, `Their other experience: ${o.title}`, icon(ARROW)))));
+        el("button", { type: "button", class: "link-btn", onclick: () => openReader(page) }, "Read the full narrative", icon(ARROW))));
 
     const levels = [
       ["Micro", "The personal experience", page.micro, ""],
@@ -391,20 +358,6 @@
 
     $("studyMain").replaceChildren(experience, analysis, next);
     if (isBusy()) setBusy(true);
-  }
-
-  async function openOther(id) {
-    const list = state.results.stories;
-    let at = list.findIndex((s) => s.id === id);
-    if (at === -1) {
-      const page = state.pages[id] || await postJSON("/api/story", { story_id: id, via: "other" }).catch(() => null);
-      if (!page) return;
-      state.pages[id] = page;
-      list.splice(state.current + 1, 0, { id, title: page.title, preview: page.preview, structures: page.structures, content_note: page.content_note });
-      state.seen.add(id);
-      at = state.current + 1;
-    }
-    openStory(at, true, "other");
   }
 
   function moreStories(kind) {

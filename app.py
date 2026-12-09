@@ -1,10 +1,12 @@
 import csv
 import functools
+import hashlib
 import io
 import json
 import random
 import time
 from collections import Counter
+from pathlib import Path
 
 from flask import Flask, Response, abort, jsonify, render_template, request, stream_with_context
 
@@ -17,6 +19,20 @@ from retrieval import NarrativeIndex, Searcher
 from stories import StoryIndex, read_message
 
 app = Flask(__name__)
+
+
+@functools.lru_cache(maxsize=64)
+def _file_hash(path: str, _mtime: int) -> str:
+    return hashlib.md5(Path(path).read_bytes()).hexdigest()[:10]
+
+
+@app.url_defaults
+def _static_version(endpoint, values):
+    # Add a content hash to every static file URL, so browsers load the new file after each update.
+    if endpoint == "static" and "filename" in values:
+        path = Path(app.static_folder) / values["filename"]
+        if path.is_file():
+            values["v"] = _file_hash(str(path), path.stat().st_mtime_ns)
 
 STARTERS = ["The Beauty Myth", "Looking-Glass Self", "Anomie", "Presentation of Self",
             "Collective Consciousness", "White Privilege", "Alienation", "Stigma"]
