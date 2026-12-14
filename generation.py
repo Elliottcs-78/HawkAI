@@ -82,12 +82,10 @@ The person you are helping is reading this experience from a UNCW student's narr
 {experience}
 </experience>
 
-They have already seen this analysis of it:
-<analysis>
-Micro: {micro}
-Macro: {macro}
-Connection: {connection}
-</analysis>
+They have already read this explanation of it:
+<explanation>
+{explanation}
+</explanation>
 
 The student's full narrative, for reference:
 <narrative>
@@ -96,7 +94,7 @@ The student's full narrative, for reference:
 
 How to answer:
 1. Start from the student's experience. When it speaks to the question, quote or paraphrase it.
-2. Keep the sociological imagination at the center: connect the personal (micro) to the social structures behind it (macro).
+2. Keep the sociological imagination at the center: connect the student's personal experience to the social structures behind it.
 3. When the question goes beyond the narrative (definitions, other theorists, other examples, their own life), use accurate general sociological knowledge.
 4. Never invent details about the student or events that are not in the narrative. If the narrative doesn't say, tell them so.
 5. Label every paragraph or bullet by ending it with exactly one tag: [N] if it comes from the narrative, [G] if it comes from general sociological knowledge, [N+G] if it combines both.
@@ -135,7 +133,7 @@ def stream_chat(concept: str, narrative: dict, initial: str, history: list[dict]
 def stream_story_chat(story: dict, narrative: dict, history: list[dict], message: str):
     from si import DEFINITION
     system = STORY_CHAT_SYSTEM.format(definition=DEFINITION, title=story["title"], experience=story["text"],
-                                      micro=story["micro"], macro=story["macro"], connection=story["connection"],
+                                      explanation=story.get("explanation") or story["connection"],
                                       narrative=narrative["text"])
     return llm.stream_text(GEN_MODEL, _messages(history, message), system=system, effort=LIVE_EFFORT)
 

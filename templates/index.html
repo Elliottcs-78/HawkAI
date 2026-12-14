@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body data-view="home">
+<body data-view="home" data-definition="{{ definition }}">
   <header class="bar">
     <div class="bar-inner">
       <button type="button" class="link-btn bar-back" id="barBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span id="barBackLabel">Back</span></button>
@@ -62,13 +62,6 @@
           <span class="pager-pos" id="studyPos"></span>
           <button type="button" class="pager-btn next" id="nextBtn"></button>
         </nav>
-
-        <aside class="study-aside">
-          <div class="definition">
-            <p class="label">Sociological imagination</p>
-            <p class="def-text">{{ definition }}</p>
-          </div>
-        </aside>
 
         <div class="study-center">
           <div class="tags" id="studyTags"></div>

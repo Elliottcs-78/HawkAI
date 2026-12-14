@@ -11,3 +11,4 @@ promptv1.txt
 promptv2.txt
 exports
 data/story_notes_cache.json
+data/names_found.json

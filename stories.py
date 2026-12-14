@@ -96,7 +96,7 @@ class StoryIndex:
             return None
         others = [{"id": o, "title": self.by_id[o]["title"]} for o in s["others"] if o in self.by_id]
         return {**self.card(s), "narrative_id": s["narrative_id"], "text": s["text"], "key_phrases": s["key_phrases"],
-                "micro": s["micro"], "macro": s["macro"], "connection": s["connection"],
+                "explanation": s.get("explanation", ""), "connection": s["connection"],
                 "reflection_quote": s["reflection_quote"], "questions": s["questions"], "others": others}
 
     # ---- choosing stories ------------------------------------------------------------------

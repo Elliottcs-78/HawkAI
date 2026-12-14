@@ -232,7 +232,7 @@
     const intro = [];
     if (r.kind === "definition") {
       intro.push(el("div", { class: "def-lead" },
-        el("p", { text: document.querySelector(".study-aside .def-text").textContent })));
+        el("p", { text: document.body.dataset.definition })));
     }
     if (r.kind === "own_story") {
       if (r.wrote) intro.push(el("div", { class: "you-wrote" }, el("p", { class: "label", text: "You wrote" }), el("p", { class: "you-wrote-text", text: r.wrote })));
@@ -243,7 +243,7 @@
     const side = el("aside", { class: "results-side" },
       el("div", { class: "definition" },
         r.kind === "definition" ? null : el("p", { class: "label", text: "Sociological imagination" }),
-        r.kind === "definition" ? null : el("p", { class: "def-text", text: document.querySelector(".study-aside .def-text").textContent }),
+        r.kind === "definition" ? null : el("p", { class: "def-text", text: document.body.dataset.definition }),
         el("p", { class: "def-hint", text: "Choose a narrative to read the student's experience in their own words, then see how a larger social structure shaped it." })));
 
     const list = n ? el("ul", { class: "essay-list" }, r.stories.map((s, i) => el("li", {}, storyCard(s, i)))) :
@@ -329,15 +329,10 @@
       el("div", { class: "exp-links" },
         el("button", { type: "button", class: "link-btn", onclick: () => openReader(page) }, "Read the full narrative", icon(ARROW))));
 
-    const levels = [
-      ["Micro", "The personal experience", page.micro, ""],
-      ["Macro", "The social structure", page.macro, ""],
-      ["Connection", "The sociological imagination", page.connection, "lv-link"],
-    ];
+    const explanation = (page.explanation || page.connection || "").split(/\n{2,}/).map((t) => t.trim()).filter(Boolean);
     const analysis = el("section", { class: "analysis", "aria-labelledby": "anaHead" },
       el("h2", { class: "sec-head", id: "anaHead", text: "Through the sociological imagination" }),
-      el("ol", { class: "levels stacked" }, levels.map(([tag, head, body, cls]) =>
-        el("li", {}, el("span", { class: `lv-tag ${cls}`, text: tag }), el("strong", { text: head }), el("span", { text: body })))),
+      el("div", { class: "explain" }, explanation.map((t) => el("p", { text: t }))),
       page.reflection_quote ? el("figure", { class: "insight" },
         el("figcaption", { text: "The student saw it this way too" }),
         el("blockquote", { text: page.reflection_quote })) : null);

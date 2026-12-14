@@ -14,3 +14,4 @@ exports/
 cache/
 data/metadata_cache.json
 .DS_Store
+data/names_found.json
