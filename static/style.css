@@ -297,9 +297,6 @@ body[data-view="home"] .bar-back { display: none; }
 .analysis { margin-top: 44px; padding-top: 32px; border-top: 1px solid var(--line); }
 .explain p { margin: 0 0 14px; font-size: 1.05rem; line-height: 1.7; }
 .explain p:last-child { margin-bottom: 0; }
-.insight { margin: 20px 0 0; padding: 18px 22px; border-left: 3px solid var(--teal); }
-.insight figcaption { font-size: .85rem; font-weight: 600; color: var(--ink-2); }
-.insight blockquote { margin: 6px 0 0; font: italic 400 1.1rem/1.65 var(--serif); }
 .next { margin-top: 44px; padding-top: 32px; border-top: 1px solid var(--line); }
 .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .action { display: flex; align-items: flex-start; gap: 14px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); text-align: left; }

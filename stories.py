@@ -97,7 +97,7 @@ class StoryIndex:
         others = [{"id": o, "title": self.by_id[o]["title"]} for o in s["others"] if o in self.by_id]
         return {**self.card(s), "narrative_id": s["narrative_id"], "text": s["text"], "key_phrases": s["key_phrases"],
                 "explanation": s.get("explanation", ""), "connection": s["connection"],
-                "reflection_quote": s["reflection_quote"], "questions": s["questions"], "others": others}
+                "questions": s["questions"], "others": others}
 
     # ---- choosing stories ------------------------------------------------------------------
     def _pick(self, order, k: int, seen: set, diverse: bool = True) -> list[dict]:

@@ -332,10 +332,7 @@
     const explanation = (page.explanation || page.connection || "").split(/\n{2,}/).map((t) => t.trim()).filter(Boolean);
     const analysis = el("section", { class: "analysis", "aria-labelledby": "anaHead" },
       el("h2", { class: "sec-head", id: "anaHead", text: "Through the sociological imagination" }),
-      el("div", { class: "explain" }, explanation.map((t) => el("p", { text: t }))),
-      page.reflection_quote ? el("figure", { class: "insight" },
-        el("figcaption", { text: "The student saw it this way too" }),
-        el("blockquote", { text: page.reflection_quote })) : null);
+      el("div", { class: "explain" }, explanation.map((t) => el("p", { text: t }))));
 
     const talk = state.talks[page.id];
     const actions = [
