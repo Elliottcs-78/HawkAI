@@ -46,7 +46,6 @@
     similar: "M4 7h11M4 12h16M4 17h8",
     different: "M7 4v16M17 4v16M3 9h8M13 15h8",
     share: "M12 20h9M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4z",
-    ask: "M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z",
   };
 
   const SOURCE_TAGS = {
@@ -82,7 +81,7 @@
     document.body.classList.toggle("busy", on);
     $("sendBtn").textContent = on ? "Stop" : "Ask";
     $("sendBtn").classList.toggle("stop", on);
-    document.querySelectorAll(".chip, .essay, .action, .suggest button, #shareBtn, .other-link").forEach((b) => (b.disabled = on));
+    document.querySelectorAll(".chip, .essay, .action, .suggest button, .ask-form button, #shareBtn, .other-link").forEach((b) => (b.disabled = on));
     updateButtons();
   }
 
@@ -335,20 +334,29 @@
       el("div", { class: "explain" }, explanation.map((t) => el("p", { text: t }))));
 
     const talk = state.talks[page.id];
+    const asked = talk && talk.history.length;
+    const field = el("input", { type: "text", id: "storyAsk", maxlength: "2000", placeholder: "Type your question about this narrative" });
+    const sugg = asked ? talk.suggestions : page.questions || [];
+    const ask = el("section", { class: "ask", "aria-labelledby": "askHead" },
+      el("h2", { class: "sec-head", id: "askHead", text: "Ask HawkAI about this narrative" }),
+      el("form", { class: "ask-form", onsubmit: (e) => { e.preventDefault(); if (field.value.trim()) askStory(field.value); } },
+        el("label", { for: "storyAsk", class: "sr-only", text: "Your question" }), field,
+        el("button", { type: "submit", class: "btn-primary" }, "Ask")),
+      sugg.length ? el("div", { class: "suggest" }, suggestionList(sugg, askStory, asked ? "Or try one of these:" : "Not sure what to ask? Try one of these:")) : null,
+      asked ? el("button", { type: "button", class: "link-btn ask-back", onclick: () => openTalk() }, "Continue your conversation", icon(ARROW)) : null);
+
     const actions = [
-      ["similar", "Read a similar narrative", "Same structure, a similar experience", () => moreStories("similar")],
-      ["different", "Read a different narrative", "The same idea through a different structure", () => moreStories("different")],
-      ["share", "Share your own experience", "See which narratives connect to it", openShare],
-      ["ask", talk && talk.history.length ? "Return to the conversation" : "Ask a question", "Talk it through with HawkAI", () => openTalk()],
+      ["similar", "Read a similar narrative", "Another student, shaped by the same social forces", () => moreStories("similar")],
+      ["different", "See it in another part of life", "The same idea, but a different social structure is at work", () => moreStories("different")],
+      ["share", "Connect it to your own life", "Describe something that happened to you and see which narratives match", openShare],
     ];
     const next = el("section", { class: "next", "aria-labelledby": "nextHead" },
-      el("h2", { class: "sec-head", id: "nextHead", text: "What would you like to do next?" }),
+      el("h2", { class: "sec-head", id: "nextHead", text: "Keep exploring" }),
       el("div", { class: "actions" }, actions.map(([key, head, sub, fn]) =>
         el("button", { type: "button", class: `action action-${key}`, onclick: fn },
-          icon(ICONS[key]), el("span", {}, el("strong", { text: head }), el("span", { text: sub }))))),
-      page.questions && page.questions.length ? el("div", { class: "suggest" }, suggestionList(page.questions, askStory)) : null);
+          icon(ICONS[key]), el("span", {}, el("strong", { text: head }), el("span", { text: sub }))))));
 
-    $("studyMain").replaceChildren(experience, analysis, next);
+    $("studyMain").replaceChildren(experience, analysis, ask, next);
     if (isBusy()) setBusy(true);
   }
 
@@ -379,8 +387,8 @@
   });
 
   // ---- conversation about a story --------------------------------------------------------
-  function suggestionList(list, onPick) {
-    return el("div", {}, el("p", { text: "Questions you could ask HawkAI" }),
+  function suggestionList(list, onPick, label = "Questions you could ask HawkAI") {
+    return el("div", {}, el("p", { text: label }),
       el("ul", {}, list.map((q) => el("li", {}, el("button", { type: "button", text: q, onclick: () => onPick(q) })))));
   }
 

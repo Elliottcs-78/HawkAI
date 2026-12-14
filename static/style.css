@@ -297,15 +297,21 @@ body[data-view="home"] .bar-back { display: none; }
 .analysis { margin-top: 44px; padding-top: 32px; border-top: 1px solid var(--line); }
 .explain p { margin: 0 0 14px; font-size: 1.05rem; line-height: 1.7; }
 .explain p:last-child { margin-bottom: 0; }
-.next { margin-top: 44px; padding-top: 32px; border-top: 1px solid var(--line); }
-.actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.action { display: flex; align-items: flex-start; gap: 14px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); text-align: left; }
+.ask { margin-top: 44px; padding-top: 32px; border-top: 1px solid var(--line); }
+.ask-form { display: flex; gap: 8px; padding: 6px 6px 6px 12px; border: 1px solid var(--line-strong); border-radius: 8px; }
+.ask-form:focus-within { border-color: var(--teal); box-shadow: 0 0 0 1px var(--teal); }
+.ask-form input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font-size: .98rem; padding: 8px 4px; }
+.ask-form .btn-primary { height: 38px; padding: 0 18px; }
+.ask .suggest { margin-top: 18px; }
+.ask-back { margin-top: 18px; }
+.next { margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--line); }
+.actions { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.action { display: flex; align-items: flex-start; gap: 14px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); text-align: left; }
 .action:hover:not(:disabled) { border-color: var(--teal); background: var(--teal-wash); }
 .action:disabled { opacity: .6; cursor: default; }
 .action svg { width: 22px; height: 22px; margin-top: 2px; color: var(--teal); }
 .action strong { display: block; font-size: 1rem; font-weight: 600; color: var(--ink); }
 .action span span { display: block; margin-top: 2px; font-size: .88rem; color: var(--ink-2); line-height: 1.45; }
-.next .suggest { margin-top: 28px; }
 
 .view.share { min-height: calc(100vh - var(--bar) - 1px); min-height: calc(100dvh - var(--bar) - 1px); display: flex; flex-direction: column; justify-content: center; }
 .share-inner { width: 100%; max-width: 720px; margin: 0 auto; padding: 32px 0 10vh; text-align: center; }
