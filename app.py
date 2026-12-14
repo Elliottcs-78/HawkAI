@@ -8,10 +8,11 @@ import time
 from collections import Counter
 from pathlib import Path
 
-from flask import Flask, Response, abort, jsonify, render_template, request, stream_with_context
+from flask import Flask, Response, abort, jsonify, make_response, render_template, request, stream_with_context
 
 import generation
 import si
+import study_data
 from config import DATA_DIR, MAX_HISTORY_TURNS, MAX_MESSAGE_CHARS, NUM_OPTIONS
 import review_store
 from event_log import log_event
@@ -161,6 +162,17 @@ def story():
     return jsonify(page)
 
 
+@app.post("/api/log")
+def log_action():
+    # Small actions that need no answer, recorded for the study.
+    data = _payload()
+    sid = str(data.get("story_id", ""))
+    if data.get("event") != "read_full" or sid not in story_index.by_id:
+        abort(400, "Unknown action.")
+    log_event("read_full", **_who(data), story_id=sid, narrative_id=story_index.by_id[sid]["narrative_id"])
+    return jsonify({"ok": True})
+
+
 @app.post("/api/more")
 def more():
     data = _payload()
@@ -193,7 +205,8 @@ def connect():
 
 @app.get("/healthz")
 def healthz():
-    return {"ok": True, "narratives": len(index.narratives)}
+    # study_data: "database" = participants' actions are saved; "temporary" = not saved (no database connected).
+    return {"ok": True, "narratives": len(index.narratives), "study_data": study_data.storage()}
 
 
 @app.post("/api/search")
@@ -276,7 +289,7 @@ def chat():
 
     def finish(body, suggestions):
         log_event("chat", **who, **context, turn=len(history) // 2 + 1, message=message, response=body,
-                  seconds=round(time.time() - started, 2))
+                  via="suggested" if data.get("via") == "suggested" else "typed", seconds=round(time.time() - started, 2))
 
     return _stream(pieces, finish, clean)
 
@@ -413,6 +426,53 @@ def no_experience_export():
                          answer, r["note"] or "", r["updated_at"]])
     return Response(out.getvalue(), mimetype="text/csv",
                     headers={"Content-Disposition": "attachment; filename=no_experience_reviews.csv"})
+
+
+# ---- study data for the researchers ---------------------------------------------------------
+def _title(sid) -> str:
+    return story_index.by_id.get(sid or "", {}).get("title", sid or "")
+
+
+def _private(resp):
+    resp.headers["Cache-Control"] = "no-store"
+    resp.headers["X-Robots-Tag"] = "noindex, nofollow"
+    return resp
+
+
+def _data_page(view: str, **extra):
+    return _private(make_response(render_template("data.html", view=view, storage=study_data.storage(), **extra)))
+
+
+def _events_or_error():
+    try:
+        return study_data.load_events(), ""
+    except Exception as exc:
+        print(f"Reading study data failed: {exc}")
+        return [], "The study data could not be read right now. Try again in a minute."
+
+
+@app.get("/data")
+def data_home():
+    events, error = _events_or_error()
+    return _data_page("list", people=study_data.participants(events), error=error, total=len(events))
+
+
+@app.get("/data/participant/<path:pid>")
+def data_participant(pid):
+    events, error = _events_or_error()
+    rows = study_data.timeline(events, pid, _title)
+    person = next((p for p in study_data.participants(events) if p["id"] == pid), None)
+    return _data_page("participant", pid=pid, rows=rows, person=person, error=error)
+
+
+@app.get("/data/hawkai-study-data.csv")
+def data_export():
+    events, error = _events_or_error()
+    if error:
+        abort(503, error)
+    name = f"hawkai-study-data-{study_data.eastern(study_data.datetime.now(study_data.timezone.utc)):%Y-%m-%d}.csv"
+    return _private(Response(study_data.spreadsheet(events, _title), mimetype="text/csv",
+                             headers={"Content-Disposition": f"attachment; filename={name}"}))
 
 
 if __name__ == "__main__":

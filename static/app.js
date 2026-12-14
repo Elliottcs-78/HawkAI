@@ -389,7 +389,7 @@
   // ---- conversation about a story --------------------------------------------------------
   function suggestionList(list, onPick, label = "Questions you could ask HawkAI") {
     return el("div", {}, el("p", { text: label }),
-      el("ul", {}, list.map((q) => el("li", {}, el("button", { type: "button", text: q, onclick: () => onPick(q) })))));
+      el("ul", {}, list.map((q) => el("li", {}, el("button", { type: "button", text: q, onclick: () => onPick(q, "suggested") })))));
   }
 
   function scroller() {
@@ -456,7 +456,7 @@
     $("input").focus({ preventScroll: true });
   }
 
-  async function askStory(message) {
+  async function askStory(message, via = "typed") {
     message = message.trim();
     const page = currentPage();
     if (!message || !page || isBusy()) return;
@@ -476,7 +476,7 @@
     const ctrl = begin();
     const live = liveRenderer(md);
     try {
-      const done = await stream("/api/chat", { message, history: talk.history, story_id: page.id }, {
+      const done = await stream("/api/chat", { message, via, history: talk.history, story_id: page.id }, {
         signal: ctrl.signal,
         onDelta: (t) => { wait.remove(); live.push(t); },
       });
@@ -492,7 +492,7 @@
         live.finish(live.text);
         if (visible(live.text).trim()) talk.history.push({ role: "user", text: message }, { role: "model", text: visible(live.text) });
       } else {
-        box.append(errorBlock(err.message, () => { box.remove(); user.remove(); askStory(message); }));
+        box.append(errorBlock(err.message, () => { box.remove(); user.remove(); askStory(message, via); }));
       }
     } finally {
       end(ctrl);
@@ -519,6 +519,7 @@
   }
 
   async function openReader(page) {
+    postJSON("/api/log", { event: "read_full", story_id: page.id }).catch(() => {});
     $("readerTitle").textContent = page.title;
     const body = $("readerBody");
     body.replaceChildren(status("Opening the narrative"));
