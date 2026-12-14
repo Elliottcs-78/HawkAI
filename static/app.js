@@ -7,14 +7,21 @@
   const $ = (id) => document.getElementById(id);
   const VIEWS = { home: "viewHome", results: "viewResults", study: "viewStudy", share: "viewShare", talk: "viewTalk" };
 
-  const SESSION = (() => {
-    const make = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
-    try {
-      let id = sessionStorage.getItem("hawkai-session");
-      if (!id) { id = make(); sessionStorage.setItem("hawkai-session", id); }
-      return id;
-    } catch { return make(); }
-  })();
+  // Each page load is a new visit with its own random code, so students who share a computer are kept apart.
+  const SESSION = crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2);
+
+  // Clicking the HawkAI logo, or coming back after 30 minutes with no activity, starts a fresh visit.
+  function newVisit() {
+    location.replace(location.pathname + location.search);
+  }
+  const IDLE_MS = 30 * 60 * 1000;
+  let lastActive = Date.now();
+  for (const type of ["pointerdown", "keydown", "wheel", "touchstart"]) {
+    addEventListener(type, () => {
+      if (Date.now() - lastActive > IDLE_MS) return newVisit();
+      lastActive = Date.now();
+    }, { capture: true, passive: true });
+  }
 
   const state = {
     view: "home",
@@ -563,7 +570,7 @@
     box.focus();
     box.setSelectionRange(box.value.length, box.value.length);
   }));
-  $("homeLink").addEventListener("click", (e) => { e.preventDefault(); goHome(); });
+  $("homeLink").addEventListener("click", (e) => { e.preventDefault(); newVisit(); });
   $("barBack").addEventListener("click", goBack);
   $("nextBtn").addEventListener("click", () => openStory(state.current + 1));
   $("prevBtn").addEventListener("click", () => openStory(state.current - 1));

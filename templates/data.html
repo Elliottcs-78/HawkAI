@@ -63,7 +63,7 @@
           {% endfor %}
         </tbody>
       </table>
-      <p class="dt-help">Each participant should open the site from their own link with their ID at the end, for example <code>{{ request.host_url }}?pid=P01</code>. Visits without an ID show as "no ID". Test visits use the ID <code>TEST01</code>.</p>
+      <p class="dt-help">Each visit gets its own random code, shown here as "no ID (…)". A new visit starts whenever the site is opened or refreshed, when the HawkAI logo is clicked, or after 30 minutes with no activity. When students share a computer, click the HawkAI logo before the next student begins.</p>
       {% elif not error %}
       <p class="dt-empty">No one has used the site yet.</p>
       {% endif %}
